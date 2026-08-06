@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="head">
+    <span class="wordmark">Glowless</span>
+    <span class="head-note">linkedin.com</span>
+  </header>
+
+  <section class="meter" aria-hidden="true">
+    <div class="ramp">
+      <div class="ramp-sdr"></div>
+      <div class="ramp-headroom">
+        <div class="ramp-clip" id="clip"></div>
+      </div>
+      <div class="ramp-marker" id="marker"></div>
+    </div>
+    <div class="ramp-legend">
+      <span class="leg-a">black</span>
+      <span class="leg-b">white</span>
+      <span class="leg-c">display max</span>
+    </div>
+  </section>
+
+  <section class="control">
+    <label class="label" for="level">Glow allowed above white</label>
+    <input type="range" id="level" min="0" max="3" step="1" value="0"
+           list="ticks" aria-describedby="readout" />
+    <datalist id="ticks">
+      <option value="0"></option><option value="1"></option>
+      <option value="2"></option><option value="3"></option>
+    </datalist>
+    <div class="scale">
+      <span>None</span><span>Slight</span><span>Half</span><span>Full</span>
+    </div>
+    <code class="readout" id="readout">dynamic-range-limit: standard;</code>
+  </section>
+
+  <section class="row">
+    <div class="row-text">
+      <label class="label" for="peek">Reveal on hover</label>
+      <p class="hint">Point at an image to see it at full brightness again.</p>
+    </div>
+    <input type="checkbox" id="peek" class="switch" />
+  </section>
+
+  <p class="unsupported" id="unsupported" hidden>
+    This browser doesn't support <code>dynamic-range-limit</code>. Update to Chrome
+    or Edge 136 and later, then reopen this panel.
+  </p>
+
+  <script src="popup.js"></script>
+</body>
+</html>

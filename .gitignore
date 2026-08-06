@@ -1,0 +1,17 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Packaged extension builds
+*.zip
+*.crx
+*.pem
+
+# Node (only relevant if tooling gets added later)
+node_modules/
+npm-debug.log*

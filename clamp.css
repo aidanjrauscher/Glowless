@@ -1,0 +1,61 @@
+/* Glowless — clamp HDR headroom back to SDR.
+ *
+ * The "glowing logo" trick works by shipping a JPEG/PNG/AVIF whose ICC profile
+ * declares a Rec.2020 + PQ (ST 2084) transfer function. Bright pixels are encoded
+ * at 1000+ nits while the page's own white sits at ~203 nits, so the compositor
+ * pushes those pixels into the display's HDR headroom — above CSS white.
+ *
+ * `dynamic-range-limit` caps how far above HDR reference white anything is allowed
+ * to go. It's an INHERITED property, so setting it on :root propagates to every
+ * descendant, including images inside shadow roots — no DOM walking needed.
+ */
+
+@layer glowless {
+  /* No attribute yet = content script hasn't read storage. Fail safe: clamp. */
+  :root:not([data-glowless]),
+  :root[data-glowless="max"] {
+    dynamic-range-limit: standard;
+  }
+
+  /* UA-defined: a little above white, meant for mixing SDR and HDR comfortably. */
+  :root[data-glowless="mid"] {
+    dynamic-range-limit: constrained;
+  }
+
+  :root[data-glowless="low"] {
+    dynamic-range-limit: dynamic-range-limit-mix(standard 50%, no-limit 50%);
+  }
+
+  /* Older Chrome/Edge without dynamic-range-limit-mix(): fall back to constrained. */
+  @supports not (dynamic-range-limit: dynamic-range-limit-mix(standard 50%, no-limit 50%)) {
+    :root[data-glowless="low"] {
+      dynamic-range-limit: constrained;
+    }
+  }
+
+  :root[data-glowless="off"] {
+    dynamic-range-limit: no-limit;
+  }
+
+  /* Belt and braces: if LinkedIn ever sets dynamic-range-limit on its own media
+   * elements, this pulls them back onto the inherited value from :root. */
+  :root:not([data-glowless="off"]) :is(img, video, canvas, picture, svg, [style*="background-image"]) {
+    dynamic-range-limit: inherit !important;
+  }
+
+  /* Peek: hover an image to let it back up to full brightness. This is the
+   * spec's own motivating use case, and the property is animatable. */
+  :root[data-glowless-peek="on"] :is(img, video, canvas, picture) {
+    transition: dynamic-range-limit 180ms ease-out;
+  }
+
+  :root[data-glowless-peek="on"] :is(img, video, canvas, picture):hover {
+    dynamic-range-limit: no-limit !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-glowless-peek="on"] :is(img, video, canvas, picture) {
+      transition: none;
+    }
+  }
+}
